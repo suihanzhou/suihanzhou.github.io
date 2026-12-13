@@ -1,0 +1,73 @@
+@font-face {
+  font-family: "Fluorescent";
+  src: url("/desktop4/Fluorescent-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.word-triggers {
+  position: fixed;
+  z-index: 6;
+  top: clamp(1.25rem, 3vw, 2.7rem);
+  right: clamp(1.25rem, 2.3vw, 2.7rem);
+  display: grid;
+  justify-items: end;
+  gap: clamp(.25rem, .75vw, .7rem);
+  width: clamp(8rem, 12vw, 12.5rem);
+}
+
+.word-trigger {
+  position: relative;
+  display: grid;
+  place-items: center end;
+  width: 100%;
+  min-height: clamp(1.6rem, 2.4vw, 2.35rem);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #101010;
+  font: 400 clamp(2rem, 4vw, 3.8rem)/.78 "Fluorescent", Arial, sans-serif;
+  letter-spacing: -.04em;
+  text-align: right;
+}
+
+.word-trigger img,
+.word-trigger span {
+  grid-area: 1 / 1;
+  transform-origin: 100% 50%;
+  transition: opacity .3s ease, transform .42s cubic-bezier(.2, .8, .2, 1), filter .35s ease;
+}
+
+.word-trigger img {
+  width: 72%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 1;
+}
+
+.word-trigger span {
+  display: block;
+  opacity: 0;
+  transform: scaleX(.18) translateX(1rem);
+  filter: blur(7px);
+}
+
+.word-trigger[aria-expanded="true"] img {
+  opacity: 0;
+  transform: scaleX(1.4);
+  filter: blur(9px);
+}
+
+.word-trigger[aria-expanded="true"] span {
+  opacity: 1;
+  transform: scaleX(1) translateX(0);
+  filter: blur(0);
+}
+
+.word-trigger:focus-visible {
+  outline: 3px solid #31d000;
+  outline-offset: 4px;
+}
+

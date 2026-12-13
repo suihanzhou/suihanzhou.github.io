@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#8be45f" />
+  <meta name="description" content="A long green daydream about Ella, Martha and Charlotte." />
+  <title>Ella's Green Sunday</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%2398ff00'/%3E%3Ccircle cx='23' cy='29' r='5' fill='%23073f16'/%3E%3Ccircle cx='41' cy='29' r='5' fill='%23073f16'/%3E%3Cpath d='M22 42c6 4 14 4 20 0' fill='none' stroke='%23073f16' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    @font-face {
+      font-family: "Fluorescent";
+      src: url("assets/Fluorescent-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      --green-ink: #176f2a;
+      --paper: #fbfff5;
+      --page-gutter: clamp(1.5rem, 12.5vw, 12.2rem);
+      --story-size: clamp(2.15rem, 4.45vw, 4.35rem);
+      --story-leading: 1.12;
+      --outline: clamp(1px, 0.12vw, 2.2px);
+      --figma-outline: 1.72em;
+    }
+
+    * { box-sizing: border-box; }
+
+    .custom-cursor {
+      --cursor-x: -200px;
+      --cursor-y: -200px;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      display: none;
+      width: 110px;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      transform: translate3d(var(--cursor-x), var(--cursor-y), 0) translate(-69%, -51%);
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .custom-cursor.is-pressed {
+      transform: translate3d(var(--cursor-x), var(--cursor-y), 0) translate(-50%, -54%);
+    }
+
+    .custom-cursor.is-visible { display: block; }
+
+    @media (hover: hover) and (pointer: fine) {
+      html,
+      html * { cursor: none !important; }
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #83df57;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--paper);
+      font-family: "Arial Rounded MT Bold", "Trebuchet MS", "Avenir Next", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .dream-background {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: #83df57 url("assets/green-dream-room.png") center center / cover no-repeat;
+      transform: translateZ(0);
+    }
+
+    .dream-background::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(255,255,255,.08), rgba(72,186,48,.08));
+      pointer-events: none;
+    }
+
+    .photo-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      pointer-events: none;
+      background: url("assets/green-dream-room.png") 50% 22% / 165% auto no-repeat;
+      opacity: .44;
+      mix-blend-mode: darken;
+      transform: translateZ(0);
+    }
+
+    .page {
+      position: relative;
+      width: 100%;
+      padding: clamp(7rem, 16vh, 10rem) var(--page-gutter) clamp(12rem, 24vh, 18rem);
+    }
+
+    .story {
+      width: min(100%, 73.6rem);
+      margin: 0 auto;
+      font-size: var(--story-size);
+      font-weight: 800;
+      line-height: var(--story-leading);
+      letter-spacing: -0.038em;
+      text-wrap: pretty;
+      -webkit-text-stroke: var(--outline) var(--green-ink);
+      paint-order: stroke fill;
+      text-shadow:
+        0.018em 0.018em 0 var(--green-ink),
+        -0.012em 0.012em 0 var(--green-ink);
+    }
+
+    .story p {
+      margin: 0 0 1.05em;
+    }
+
+    .story .poem {
+      margin: 1.35em 0;
+      padding-left: clamp(1rem, 7vw, 6rem);
+      white-space: pre-line;
+    }
+
+    .version-switch {
+      position: absolute;
+      z-index: 20;
+      top: clamp(4.8rem, 13.5vh, 8rem);
+      left: clamp(1.5rem, 4.8vw, 5rem);
+      width: clamp(2.8rem, 4vw, 4.8rem);
+      aspect-ratio: 47 / 53;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 180ms ease;
+    }
+
+    .version-switch:hover { transform: rotate(12deg) scale(1.08); }
+    .version-switch:active { transform: rotate(-8deg) scale(.94); }
+    .version-switch:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 7px;
+      border-radius: 50%;
+    }
+
+    .version-switch img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .help-toggle {
+      position: fixed;
+      z-index: 20;
+      right: max(1.5rem, env(safe-area-inset-right));
+      bottom: max(1.5rem, env(safe-area-inset-bottom));
+      width: clamp(3.5rem, 5vw, 4.75rem);
+      height: clamp(4rem, 6vw, 5.5rem);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #00cc1b;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .help-toggle:focus-visible {
+      outline: 3px solid #00cc1b;
+      outline-offset: 5px;
+      border-radius: 50%;
+    }
+
+    .help-question,
+    .scroll-mark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      transition: opacity 180ms ease, transform 220ms ease;
+    }
+
+    .help-question {
+      font-family: "Fluorescent", sans-serif;
+      font-size: clamp(3.2rem, 5.4vw, 5rem);
+      line-height: 1;
+      color: #fff;
+      -webkit-text-stroke: clamp(2px, .28vw, 4px) #00cc1b;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 1px 0 rgba(0, 102, 18, .2));
+    }
+
+    .scroll-mark {
+      opacity: 0;
+      transform: rotate(-10deg) scale(.72);
+      pointer-events: none;
+    }
+
+    .scroll-mark::before {
+      content: "";
+      position: absolute;
+      top: .2rem;
+      left: 50%;
+      width: 1.75rem;
+      height: 2.75rem;
+      border: 3px solid #00cc1b;
+      border-radius: 999px;
+      background: rgba(255,255,255,.8);
+      transform: translateX(-50%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,.72);
+    }
+
+    .scroll-mark::after {
+      content: "↓";
+      position: absolute;
+      left: 50%;
+      bottom: -.1rem;
+      transform: translateX(-50%);
+      font: 800 1.75rem/1 Arial, sans-serif;
+      color: #00cc1b;
+      -webkit-text-stroke: 2px #fff;
+      paint-order: stroke fill;
+    }
+
+    .scroll-mark span {
+      position: absolute;
+      z-index: 1;
+      top: .72rem;
+      left: 50%;
+      width: .27rem;
+      height: .65rem;
+      border-radius: 99px;
+      background: #00cc1b;
+      transform: translateX(-50%);
+      animation: wheel 1.35s ease-in-out infinite;
+    }
+
+    body.show-scroll-help .help-question {
+      opacity: 0;
+      transform: rotate(12deg) scale(.72);
+    }
+
+    body.show-scroll-help .scroll-mark {
+      opacity: 1;
+      transform: rotate(0) scale(1);
+    }
+
+    .figma-stroke-layer { display: none; }
+
+    body.figma-version .dream-background {
+      background: #beff98;
+    }
+
+    body.figma-version .dream-background::after {
+      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.14), rgba(123,255,63,.05));
+    }
+
+    body.figma-version .photo-overlay { display: block; }
+
+    body.figma-version .page {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.figma-version .story {
+      grid-area: 1 / 1;
+      min-width: 0;
+      font-family: "Fluorescent", sans-serif;
+      font-weight: 400;
+      color: #00cc1b;
+      letter-spacing: 0;
+      -webkit-text-stroke: 0 transparent;
+      text-shadow: none;
+    }
+
+    body.figma-version .figma-stroke-layer {
+      display: block;
+      z-index: 0;
+      color: transparent;
+      -webkit-text-stroke: var(--figma-outline) #fff;
+      paint-order: stroke fill;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    body.figma-version .story:not(.figma-stroke-layer) {
+      position: relative;
+      z-index: 1;
+    }
+
+    body.figma-version .progress {
+      display: none;
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      width: 100%;
+      height: 4px;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      background: var(--green-ink);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0); opacity: .88; }
+      50% { transform: translateY(.6rem); opacity: .5; }
+    }
+
+    @keyframes wheel {
+      0%, 100% { transform: translate(-50%, 0); opacity: .35; }
+      45% { transform: translate(-50%, .55rem); opacity: 1; }
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --page-gutter: clamp(1.15rem, 7vw, 2.4rem);
+        --story-size: clamp(1.55rem, 6.8vw, 2.6rem);
+        --story-leading: 1.08;
+        --figma-outline: 1.15em;
+        --outline: 1px;
+      }
+
+      .page { padding-top: 7.5rem; }
+      .story {
+        letter-spacing: -0.045em;
+        overflow-wrap: normal;
+      }
+      .story .poem { padding-left: 1rem; }
+      .dream-background { background-position: 50% 38%; }
+
+      body.figma-version .dream-background::after {
+        background-position: 50% 30%;
+        background-size: auto 150%;
+      }
+
+      .version-switch {
+        top: 1.5rem;
+        left: 1.2rem;
+      }
+
+      .story-actions {
+        top: .9rem;
+        right: .85rem;
+        width: clamp(7.2rem, 31vw, 9.2rem);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .scroll-mark span { animation: none; }
+    }
+  </style>
+<link rel="stylesheet" href="/hand.css"><link rel="stylesheet" href="/garden/menu.css"></head>
+<body class="figma-version">
+  <div class="dream-background" aria-hidden="true"></div>
+  <div class="photo-overlay" aria-hidden="true"></div>
+  <img id="custom-cursor" class="custom-cursor" src="../cursor-open.png" alt="" aria-hidden="true" />
+  <div class="progress" aria-hidden="true"></div>
+  <main class="page">
+    <button class="version-switch" type="button" aria-label="Switch to the original version" title="Switch version">
+      <img src="assets/vector-64.svg" alt="" />
+    </button>
+    <article class="story">
+      <p>Ella is a little green alien, you know, the most typical sort. Not the kind that’s the subject of internet memes, supposedly detected by NASA, but the real thing.</p>
+
+      <p>Ella has some lovely neighbours: Martha the robot and Charlotte the frogperson. Every weekend, they come round to Martha’s house to mow the lawn together, then set up their camp beds on it and lie there all day.</p>
+
+      <p>You’ve seen the sort of swimming pool I mean: the water is a lovely blue, glistening in the sun and reflecting its dazzling rays. But perhaps you haven’t. We’ve been out of touch for long enough.</p>
+
+      <p>‘The ants are moving house,’ said Martha, pointing at them curiously. ‘What if I could help them?’</p>
+
+      <p>You can’t, Martha, you can’t. You’re far too strong; you’d hurt them.</p>
+
+      <p>Charlotte thought this to itself, swallowing hard as its enormous Adam’s apple bobbed up and down (a rather frightening sight).</p>
+
+      <p>Ella chuckled and teased, ‘It hasn’t eaten any of that stuff for ages!’</p>
+
+      <p>So the three of them fell silent once more, closing their eyes to quietly enjoy their weekly sunbath. Yet Ella’s large eyes never truly rested; it rolled its eyes beneath its eyelids, sending out a few electrical signals that had been building up for far too long.</p>
+
+      <p>What if we’ve never actually existed? Ella thought quietly. Perhaps we are merely a figment of someone’s imagination; or perhaps they aren’t even imagining us—they aren’t even thinking at all. If that were the case, perhaps we do exist, having simply seeped out through some crack.</p>
+
+      <p>The sun continued to shine just as before; no one spoke. Perhaps it wasn’t the sun at all, but any star capable of emitting light and heat, yet if someone believed it to be the sun, then so be it.</p>
+
+      <p>‘Does our story end like this?’ said a distant voice.</p>
+
+      <p>Ella heard it, but the other two seemed not to have heard a thing; they remained motionless, lying where they were.</p>
+
+      <p>Who knows if they’d heard it? Ella opened its eyes and squinted at a flower in the sky. Here, the sky wasn’t blue; it was the same green as the lawn. A few flowers bloomed amidst the green, one here, one there, not particularly dense, and perhaps not even proper flowers. But Ella liked them. Ella loved flowers most of all, and it also loved sprinkling flour amongst them, letting it ferment into blue-green bubbles.</p>
+
+      <p>It was daydreaming again, rummaging through the depths of its mind, swimming once more, and finding a flower amidst the churning waves.</p>
+
+      <p>This was a poem Charlotte had composed whilst swimming; it knew Ella loved flowers, so writing about them was its favourite thing. It knew only that poems flowed ceaselessly from its mind, never stopping, yet she did not know how to make them stop.</p>
+
+      <p class="poem">Please let me stay
+Inside your garden
+When we eventually grow old
+Nothing returns to where it began
+
+I hear the echo of the shell
+I am no longer afraid
+Walking towards the head of your bridge
+Sailing towards the banks of the future</p>
+
+      <p>Ella shook its head and set down the piece of paper woven from reeds. ‘I haven’t the faintest idea what you’re writing.’</p>
+
+      <p>Charlotte tilted its head slightly and aimed the prism at the sun. ‘Nothing really, just a few words, words without meaning.’</p>
+
+      <p>At that moment, had a divine presence graced this lawn, or had a hunting dog run past, it would have seemed rather charming; but nothing happened. Everyone simply sat in silence, letting their thoughts flow, flowing across the riverbank, flowing across the fields. The ravens chasing the scarecrow, and the footprints on the glass floor. They held no meaning, no metaphor. At this moment, right now, in this instant, in the absence of time, there was only you and me.</p>
+
+      <p>‘It’s time to wrap things up,’ Ella said to its two friends.</p>
+
+      <p>The pair turned round and stared at her in bewilderment.</p>
+
+      <p>Ella burst out laughing, ‘Let’s bring this weekend to a close!’</p>
+
+      <p>So everyone cheered up, tidied away their bedding, returned to their rooms, and prepared for a pleasant evening meal.</p>
+    </article>
+  </main>
+  <nav class="word-triggers" aria-label="Story page actions">
+    <button class="word-trigger" type="button" data-action="back" aria-expanded="false" aria-label="Reveal back">
+      <img src="/desktop4/top-line-a.svg" alt="" />
+      <span>BACK</span>
+    </button>
+    <button class="word-trigger" type="button" data-action="upload" aria-expanded="false" aria-label="Reveal upload">
+      <img src="/desktop4/top-line-b.svg" alt="" />
+      <span>UPLOAD</span>
+    </button>
+  </nav>
+  <button class="help-toggle" type="button" aria-label="Show scrolling instructions" aria-pressed="false">
+    <span class="help-question" aria-hidden="true">?</span>
+    <span class="scroll-mark" aria-hidden="true"><span></span></span>
+  </button>
+  <script>
+    const progress = document.querySelector('.progress');
+    const scrollMark = document.querySelector('.scroll-mark');
+    const versionSwitch = document.querySelector('.version-switch');
+    const helpToggle = document.querySelector('.help-toggle');
+    const story = document.querySelector('.story');
+    const storyActions = [...document.querySelectorAll('.word-trigger')];
+    const customCursor = document.querySelector('#custom-cursor');
+    const supportsFinePointer = matchMedia('(hover: hover) and (pointer: fine)');
+    const closedCursorImage = new Image();
+    closedCursorImage.src = '../cursor-closed.png';
+
+    function setPointerPressed(pressed) {
+      if (!supportsFinePointer.matches) return;
+      customCursor.src = pressed ? '../cursor-closed.png' : '../cursor-open.png';
+      customCursor.classList.toggle('is-pressed', pressed);
+    }
+
+    addEventListener('pointerdown', () => setPointerPressed(true), true);
+    addEventListener('pointerup', () => setPointerPressed(false), true);
+    addEventListener('pointercancel', () => setPointerPressed(false), true);
+    addEventListener('blur', () => setPointerPressed(false));
+    addEventListener('pointermove', (event) => {
+      if (!supportsFinePointer.matches) return;
+      customCursor.style.setProperty('--cursor-x', `${event.clientX}px`);
+      customCursor.style.setProperty('--cursor-y', `${event.clientY}px`);
+      customCursor.classList.add('is-visible');
+    }, { passive: true });
+    document.addEventListener('pointerout', (event) => {
+      if (!event.relatedTarget) customCursor.classList.remove('is-visible');
+    });
+
+    const strokeLayer = story.cloneNode(true);
+    strokeLayer.classList.add('figma-stroke-layer');
+    strokeLayer.setAttribute('aria-hidden', 'true');
+    document.querySelector('.page').insertBefore(strokeLayer, story);
+
+    if (location.hash === '#original') {
+      document.body.classList.remove('figma-version');
+      versionSwitch.setAttribute('aria-label', 'Switch to the Figma version');
+    }
+
+    versionSwitch.addEventListener('click', () => {
+      const oldMax = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const readingPosition = scrollY / oldMax;
+      const isFigmaVersion = document.body.classList.toggle('figma-version');
+
+      versionSwitch.setAttribute(
+        'aria-label',
+        isFigmaVersion ? 'Switch to the original version' : 'Switch to the Figma version'
+      );
+
+      requestAnimationFrame(() => {
+        const newMax = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        scrollTo({ top: readingPosition * newMax, behavior: 'instant' });
+        updateScrollState();
+      });
+    });
+
+    storyActions.forEach((button) => {
+      button.addEventListener('click', () => {
+        const wasExpanded = button.getAttribute('aria-expanded') === 'true';
+        const action = button.dataset.action;
+
+        if (wasExpanded && action === 'back') {
+          if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back();
+          else location.assign('../');
+          return;
+        }
+
+        storyActions.forEach((item) => {
+          const expanded = item === button ? !wasExpanded : false;
+          item.setAttribute('aria-expanded', String(expanded));
+          item.setAttribute('aria-label', expanded
+            ? `${item.dataset.action} action`
+            : `Reveal ${item.dataset.action}`);
+        });
+      });
+    });
+
+    helpToggle.addEventListener('click', () => {
+      const isShowingHelp = document.body.classList.toggle('show-scroll-help');
+      helpToggle.setAttribute('aria-pressed', String(isShowingHelp));
+      helpToggle.setAttribute(
+        'aria-label',
+        isShowingHelp ? 'Hide scrolling instructions' : 'Show scrolling instructions'
+      );
+    });
+
+    function updateScrollState() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const value = max > 0 ? scrollY / max : 0;
+      progress.style.transform = `scaleX(${value})`;
+    }
+
+    addEventListener('scroll', updateScrollState, { passive: true });
+    addEventListener('resize', updateScrollState);
+    updateScrollState();
+  </script>
+<script src="/upload-link.js"></script></body>
+</html>

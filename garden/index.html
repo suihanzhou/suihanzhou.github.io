@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>艾拉的花园</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#acbfaa;font:16px system-ui}canvas{touch-action:none}#status{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);padding:.6em 1em;border-radius:2em;background:#f6faed;color:#284127;pointer-events:none}dialog{padding:0;border:none;border-radius:1rem;max-width:92vw;background:#e5f3cf}dialog::backdrop{background:#18291bb3}dialog > img:not(#custom-cursor){display:block;width:min(560px,88vw);max-height:78dvh;object-fit:contain}dialog > button{position:absolute;right:10px;top:10px;background:white;border:0;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer}
+</style>
+<link rel="preload" href="garden.glb?v=light1" as="fetch" crossorigin>
+<script src="aframe.min.js"></script>
+<style>
+a-scene canvas{filter:saturate(.825968) brightness(1.1398816) contrast(.8742)}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 clamp(24px,6vmin,68px) clamp(2px,.8vmin,9px) rgba(255,255,255,.76)}
+</style>
+<a-scene xr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" shadow="type:pcfsoft" renderer="colorManagement:true" background="color:#bfcebd">
+<a-entity id="eye" camera="near:0.02;far:1000" position="0 0 0"></a-entity>
+<a-entity light="type:ambient;color:#eef3ff;intensity:1.85"></a-entity><a-entity light="type:directional;color:#fcfdff;intensity:1.05;castShadow:true;shadowMapWidth:2048;shadowMapHeight:2048;shadowCameraLeft:-5;shadowCameraRight:5;shadowCameraTop:5;shadowCameraBottom:-5;shadowBias:-0.00025" position="-3 6 4"></a-entity>
+<a-entity id="garden"></a-entity></a-scene>
+<div id="status" role="status">正在打开花园… <span lang="en">Opening the garden…</span></div>
+<dialog id="art" aria-label="绿猫画面"><img src="greencat.svg" alt="绿猫的画面占位图"><button aria-label="关闭">×</button></dialog>
+<script src="popup.js"></script><script src="motion.js"></script><script src="viewer.js?v=light1"></script><nav class="word-triggers" aria-label="页面功能">
+        <button class="word-trigger" type="button" aria-expanded="false" data-word="BACK">
+          <img src="/desktop4/top-line-a.svg" alt="" />
+          <span>BACK</span>
+        </button>
+        <button class="word-trigger" type="button" aria-expanded="false" data-word="UPLOAD">
+          <img src="/desktop4/top-line-b.svg" alt="" />
+          <span>UPLOAD</span>
+        </button>
+        <button class="word-trigger" type="button" aria-expanded="false" data-word="FABLE">
+          <img src="/desktop4/top-line-a.svg" alt="" />
+          <span>FABLE</span>
+        </button>
+      </nav><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="/hand.css"><img id="custom-cursor" src="/cursor-open.png" alt="" aria-hidden="true"><script src="menu.js"></script><script src="/upload-link.js"></script></html>

@@ -1,38 +1,74 @@
-<!-- 第一个页面 -->
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#c6c8c4" />
+    <meta name="description" content="GREEN IDEAS，一个可以触摸、旋转与移动的绿色幻想房间。" />
+    <title>GREEN IDEAS</title>
+    <script type="module" crossorigin src="/assets/index-CBa4FgHd.js?v=spotted-cat1"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-ByPsLUgz.css">
+  <link rel="stylesheet" href="/portal.css?v=column-height7"><script defer src="/portal.js"></script><link rel="stylesheet" href="/hand.css"></head>
+  <body>
+    <main id="app" aria-label="GREEN IDEAS 互动绿色房间">
+      <canvas id="scene" aria-label="可旋转和移动的绿色图形与模型"></canvas>
+      <img id="custom-cursor" class="custom-cursor" src="/cursor-open.png" alt="" aria-hidden="true" />
 
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
+      <div id="artboard" class="artboard" aria-hidden="true">
+        <p class="tagline" data-anchor data-x="29" data-y="31" data-width="580" data-height="215">All the imagination worlds<br />about green<br />For you and me.</p>
+        <img class="figma-art title-art" data-anchor data-x="350" data-y="244" data-width="847.307" data-height="190.848" src="/desktop4/title.svg" alt="" />
+      </div>
 
-<head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-535RCQCCL2"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+      <img id="large-pull-column" class="large-pull-column" src="/desktop4/large-pull-column.png" alt="" aria-hidden="true" />
+      <button id="column-trigger" type="button" aria-label="展开绿色柱子" hidden></button>
+      <div id="portal-panel" aria-hidden="true"></div>
+      <a id="portal-entry" href="/garden/" aria-label="Into the World · 进入艾拉的花园" hidden><img src="/portal-entry.png" alt=""></a>
+      <div id="sky-curtain" class="sky-curtain" aria-hidden="true">
+        <img src="/desktop4/sky-curtain.png" alt="" />
+      </div>
 
-    gtag('config', 'G-535RCQCCL2');
-  </script>
-<meta charset="UTF-8">
-<title>Let's Flip!</title>
-    <link rel="stylesheet" href="firstPage.css">
+      <button
+        id="sky-pull"
+        class="sky-pull"
+        type="button"
+        data-anchor
+        data-x="1173"
+        data-y="0"
+        data-width="84"
+        data-height="167"
+        aria-label="向下拖动，展开绿色天空"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <span class="sky-pull__stem"></span>
+        <img class="sky-pull__ball" src="/desktop4/pendant-ball.svg" alt="" />
+      </button>
 
-</head>
+      <nav class="word-triggers" aria-label="页面功能">
+        <button class="word-trigger" type="button" aria-expanded="false" data-word="BACK">
+          <img src="/desktop4/top-line-a.svg" alt="" />
+          <span>BACK</span>
+        </button>
+        <button class="word-trigger" type="button" aria-expanded="false" data-word="UPLOAD">
+          <img src="/desktop4/top-line-b.svg" alt="" />
+          <span>UPLOAD</span>
+        </button>
+        <button class="word-trigger" type="button" aria-expanded="false" data-word="FABLE">
+          <img src="/desktop4/top-line-a.svg" alt="" />
+          <span>FABLE</span>
+        </button>
+      </nav>
 
-<body>
-   <br><br><br>
-    <button onclick="sayHello()">CLICK ME FIRST</button>
+      <button id="help-toggle" class="help-toggle" type="button" aria-label="显示操作提示" aria-pressed="false">
+        <img src="/desktop4/help.png" alt="" />
+      </button>
+      <div id="instructions" class="instructions" aria-hidden="true">
+        <span>Rotate with a short drag, throw with a long drag.</span>
+      </div>
 
-    <br><br><br><br><br><br><br><br><br><br>
-    <p>Hello, my player, please follow the guide above.</p>
-    <h1>Then click the button below to start your game^^</h1><br>
-
-    <button onclick="window.location.href='https://suihanzhou.github.io/gamescene.html'">
-      GAME START
-    </button>
-
-       <script src="flipflip.js"></script>
-
-</body>
-
+      <div id="loading" class="loading" role="status" aria-label="模型加载中"></div>
+      <div id="error" class="error" role="alert" hidden>有模型暂时无法显示，请刷新页面。</div>
+    </main>
+  <script src="/upload-link.js"></script></body>
 </html>

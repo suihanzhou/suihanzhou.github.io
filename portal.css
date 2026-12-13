@@ -1,0 +1,48 @@
+#column-trigger {
+  position:fixed; z-index:6; top:0; left:18.95vw; width:20.47vw;
+  height:min(100dvh,59.16vw); background:transparent; border:0;
+  clip-path:polygon(0 17%,10% 6%,30% 0,70% 0,90% 6%,100% 17%,92% 27%,69% 34%,69% 100%,31% 100%,31% 34%,8% 27%);
+}
+#portal-panel {
+  position:fixed; z-index:5; inset:22.5556% 0 0; pointer-events:none;
+  background:url(/portal-panel.png) center / 100% 100% no-repeat;
+  visibility:hidden; transform:scaleX(.0768); transform-origin:27.46% center;
+}
+.portal-open #portal-panel {visibility:visible; transform:scaleX(1); transition:transform 1.1s cubic-bezier(.36,0,.2,1)}
+.portal-open .large-pull-column {
+  z-index:6; clip-path:ellipse(18.61% 14.73% at 47.26% 22.22%);
+}
+.portal-open .sky-pull,.portal-open .help-toggle,.portal-open .instructions {visibility:hidden}
+.portal-open .word-triggers {z-index:9}
+#portal-entry {
+  position:fixed; z-index:7; left:3.35%; right:1.01%; top:33.04%; bottom:1.89%;
+  animation:entry-grow .68s cubic-bezier(.2,.72,.28,1) both;
+  pointer-events:none;
+}
+#portal-entry::before {content:"";position:absolute;inset:0;pointer-events:auto;
+  clip-path:polygon(6% 0,30% 35%,30% 9%,40% 39%,54% 20%,52% 39%,81% 13%,62% 39%,92% 13%,75% 42%,100% 62%,84% 65%,63% 89%,65% 68%,45% 95%,53% 70%,36% 88%,37% 68%,24% 84%,24% 70%,16% 100%,16% 68%,0 37%,21% 43%);
+}
+#portal-entry img {display:block; width:100%; height:100%}
+#portal-entry.pulsing {animation:entry-pulse 2.2s ease-in-out infinite}
+@keyframes entry-grow {from {opacity:0;transform:scale(.02)} to {opacity:1;transform:scale(1)}}
+@keyframes entry-pulse {0%,100% {transform:scale(1)} 50% {transform:scale(.95)}}
+@media(prefers-reduced-motion:reduce){
+ .portal-open #portal-panel {transition-duration:.01s}
+ #portal-entry,#portal-entry.pulsing {animation:none}
+}
+.custom-cursor:not(.is-pressed){transform:translate3d(var(--cursor-x),var(--cursor-y),0) translate(-5%,-47%)}
+
+
+/* Match the visible artwork bounds while retaining its transparent margins. */
+.large-pull-column {
+  left: calc(29.2vw - 43.949dvh);
+  top: -8.811dvh;
+  width: 92.994dvh;
+  height: 117.516dvh;
+}
+#column-trigger {
+  top: 0;
+  left: calc(29.2vw - 17.303dvh);
+  width: 34.607dvh;
+  height: 100dvh;
+}
