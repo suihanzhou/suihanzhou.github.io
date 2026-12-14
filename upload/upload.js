@@ -26,6 +26,8 @@ function syncFrame(){
 function selectSticker(el){selected=el;syncFrame()}
 function setMode(next){
  mode=next;
+ swatch.hidden=mode!=='paint';
+ hand.style.display=mode==='paint'?'none':'';
  hand.classList.toggle('editing',!!mode);
  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
  press(false);
@@ -40,7 +42,70 @@ function pick(src,name,x,y){
  carried.style.width=Math.max(50,board.clientWidth*.075)+'px';carried.style.height=Math.max(50,board.clientWidth*.075)+'px';
  document.body.append(carried);document.body.classList.add('carrying');move(x,y);
 }
-function move(x,y){if(carried){carried.style.left=x+'px';carried.style.top=y+'px'}}
+function move(x,y){
+ if(mode==='paint')swatch.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
+ if(carried){carried.style.left=x+'px';carried.style.top=y+'px'}}
+const swatch=document.createElement('span');
+swatch.id='color-swatch';
+swatch.hidden=true;
+document.body.append(swatch);
+let ink;
+function pixels(src){
+ const image=new Image(),surface=document.createElement('canvas');
+ const ctx=surface.getContext('2d',{willReadFrequently:true});
+ image.onload=()=>{
+  surface.width=image.naturalWidth;
+  surface.height=image.naturalHeight;
+  ctx.drawImage(image,0,0);
+ };
+ image.src=src;
+ return (x,y)=>ctx.getImageData(Math.floor(x*surface.width),Math.floor(y*surface.height),1,1).data;
+}
+const framePixel=pixels('assets/ai-frame-left.png');
+const ringPixel=pixels('assets/409-copy.png');
+function pickColor(e){
+ const rect=e.currentTarget.getBoundingClientRect(),rail=leftRail.getBoundingClientRect();
+ const x=e.clientX,y=e.clientY;
+ const [, , ,alpha]=ringPixel((x-rect.left)/rect.width,(y-rect.top)/rect.height);
+ const [r,g,b]=framePixel((x-rail.left)/rail.width,(y-rail.top)/rail.height);
+ const low=Math.min(r,g,b),range=Math.max(r,g,b)-low;
+ if(alpha<128||range<12)return;
+ cancel();
+ ink=[r,g,b].map(c=>(c-low)/range);
+ swatch.style.backgroundColor='rgb('+[r,g,b].join(',')+')';
+ setMode('paint');
+ move(x,y);
+}
+const originals=new Map();
+function paint(target){
+ const source=target.dataset.original||target.getAttribute('src');
+ const original=originals.get(source);
+ if(!original&&!target.naturalWidth)return;
+ const color=swatch.style.backgroundColor;
+ if(target.dataset.color===color)return;
+ target.dataset.color=color;
+ const surface=document.createElement('canvas');
+ surface.width=original?.width||target.naturalWidth;
+ surface.height=original?.height||target.naturalHeight;
+ const ctx=surface.getContext('2d');
+ if(original)ctx.putImageData(original,0,0);
+ else ctx.drawImage(target,0,0);
+ if(!originals.has(source))originals.set(source,ctx.getImageData(0,0,surface.width,surface.height));
+ const data=ctx.getImageData(0,0,surface.width,surface.height),px=data.data;
+ // Replace hue while preserving the original HSL lightness, saturation and alpha.
+ for(let i=0;i<px.length;i+=4){
+  if(!px[i+3])continue;
+  const lo=Math.min(px[i],px[i+1],px[i+2]),span=Math.max(px[i],px[i+1],px[i+2])-lo;
+  for(let c=0;c<3;c++)px[i+c]=lo+span*ink[c];
+ }
+ ctx.putImageData(data,0,0);
+ target.dataset.original=source;
+ // Keep history snapshots small: store a blob URL instead of embedding the PNG in every step.
+ const bytes=atob(surface.toDataURL().split(',')[1]);
+ const png=Uint8Array.from(bytes,ch=>ch.charCodeAt(0));
+ target.src=URL.createObjectURL(new Blob([png],{type:'image/png'}));
+ remember();
+}
 let layoutItems=[];
 fetch('assets/layout.json').then(r=>r.json()).then(items=>{
  layoutItems=items;
@@ -55,7 +120,12 @@ fetch('assets/layout.json').then(r=>r.json()).then(items=>{
   else if(name){
    el.type='button';el.setAttribute('aria-label','复制'+name);el.dataset.tool=xref;
    const img=new Image();img.src=src;img.alt=name;el.append(img);
-   if(xref===405||xref===406){
+   if(xref===409){
+    el.dataset.mode='paint';
+    el.setAttribute('aria-label','调色盘：点击圆环取色，再点击图案换色');
+    el.setAttribute('aria-pressed','false');
+    el.onclick=pickColor;
+   }else if(xref===405||xref===406){
     el.dataset.mode=xref===405?'resize':'erase';
     el.setAttribute('aria-label',xref===405?'绿色手掌：调整图案大小':'橡皮：删除图案');
     el.setAttribute('aria-pressed','false');
@@ -75,6 +145,7 @@ document.addEventListener('pointermove',e=>{
 canvas.addEventListener('click',e=>{
  if(mode){
   const target=e.target.closest('.sticker');
+  if(mode==='paint'&&target)paint(target);
   if(mode==='erase'&&target){target.remove();remember()}
   if(mode==='resize')selectSticker(target);
   return;
@@ -88,7 +159,7 @@ canvas.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
 const hand=document.querySelector('#custom-cursor');
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;hand.style.setProperty('--cursor-x',e.clientX+'px');hand.style.setProperty('--cursor-y',e.clientY+'px');hand.classList.add('is-visible')});
-function press(on){if(mode){hand.src='assets/'+(mode==='resize'?405:406)+'-copy.png';hand.classList.remove('is-pressed');return}hand.src=on?'/cursor-closed.png':'/cursor-open.png';hand.classList.toggle('is-pressed',on)}
+function press(on){if(mode==='paint')return;if(mode){hand.src='assets/'+(mode==='resize'?405:406)+'-copy.png';hand.classList.remove('is-pressed');return}hand.src=on?'/cursor-closed.png':'/cursor-open.png';hand.classList.toggle('is-pressed',on)}
 addEventListener('pointerdown',()=>press(true),true);addEventListener('pointerup',()=>press(false),true);addEventListener('blur',()=>press(false));document.addEventListener('pointerout',e=>{if(!e.relatedTarget)hand.classList.remove('is-visible')});
 document.querySelectorAll('.word-trigger').forEach(b=>b.onclick=()=>{
  const expanded=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!expanded));if(!expanded)return;
@@ -96,7 +167,7 @@ document.querySelectorAll('.word-trigger').forEach(b=>b.onclick=()=>{
  if(b.dataset.word==='FABLE')location.assign('/story/index.html');
 });
 canvas.addEventListener('pointerdown',event=>{
- const el=event.target.closest('.sticker');if(!el||carried||mode==='erase')return;
+ const el=event.target.closest('.sticker');if(!el||carried||mode==='paint'||mode==='erase')return;
  if(mode==='resize')selectSticker(el);
  event.preventDefault();el.setPointerCapture(event.pointerId);drag={el,id:event.pointerId};
 });

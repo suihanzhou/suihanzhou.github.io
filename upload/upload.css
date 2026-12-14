@@ -86,3 +86,4 @@ button.layer > img{visibility:hidden}
 [data-rotate$="w"]{left:-28px}[data-rotate$="e"]{right:-28px}
 .rotating-cursor #custom-cursor{display:none!important}
 html .selection-frame [data-rotate]{cursor:crosshair!important}
+#color-swatch{position:fixed;top:0;left:0;width:18px;height:18px;z-index:10001;pointer-events:none;border:2px solid white;border-radius:3px;box-shadow:0 0 0 1px #15390099,0 2px 5px #143c0066}
